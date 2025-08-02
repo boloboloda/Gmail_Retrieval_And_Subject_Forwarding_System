@@ -1,0 +1,24 @@
+# IDE
+.idea
+.vscode
+
+# logs
+logs
+*.log
+
+# config
+config.yaml
+
+# os
+.DS_Store
+Thumbs.db
+
+# build
+/build/
+/bin/
+/dist/
+
+# go workspace
+go.work
+go.work.sum
+main

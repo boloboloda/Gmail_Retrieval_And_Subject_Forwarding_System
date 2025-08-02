@@ -1,0 +1,63 @@
+# receivers: 定义了 Collector 如何接收遥测数据。
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+# processors: 定义了数据在接收后、导出前如何被处理。
+processors:
+  batch:
+    send_batch_size: 1000
+    timeout: 10s
+
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 2048
+    spike_limit_mib: 512
+
+# exporters: 定义了 Collector 如何将处理后的数据发送出去。
+exporters:
+  debug:
+    verbosity: detailed
+
+  # (可选) Prometheus 导出器：
+  # prometheus:
+  #   endpoint: "0.0.0.0:8889"
+
+  # (可选) Jaeger 导出器 (通过 OTLP):
+  # otlp/jaeger:
+  #   endpoint: "localhost:4317"
+  #   tls:
+  #     insecure: true
+
+# CORRECTED: extensions: Define the extensions here.
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+  pprof:
+    endpoint: 0.0.0.0:1888
+
+# service: 定义了 Collector 的整体服务配置，包括扩展和数据处理管道。
+service:
+  # REVISED: This lists the names of the extensions defined above.
+  extensions: [health_check, pprof]
+
+  # pipelines: 定义了数据流的路径，每个管道由接收器、处理器和导出器组成。
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [debug]
+
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [debug]
+
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [debug]

@@ -1,0 +1,54 @@
+# Copy to config.yaml for runtime
+
+# App
+app:
+  app_name: "gmail_retrieval_and_subject_forwarding_system"
+  env: "development" # development, testing, production
+  addr: ":8000"
+  api_prefix: "/api"
+
+# DB
+database:
+  host: "127.0.0.1"
+  port: 3306
+  username: "root"
+  password: ""
+  database: "gmail_retrieval_and_subject_forwarding_system"
+  max_idle_conn: 10
+  max_open_conn: 100
+  conn_max_lifetime: 3600
+  log_level: "info" # error, warn, info, debug, silent
+
+# Redis配置
+redis:
+  host: "127.0.0.1"
+  port: 6379
+  username: ""
+  password: ""
+  db: 0
+  pool_size: 100
+  min_idle_conn: 10
+  dial_timeout: 5
+  read_timeout: 3
+  write_timeout: 3
+
+# Log
+log:
+  level: "info" # debug, info, warn, error, fatal, panic
+  format: "json" # text, json
+  output: "stdout" # stdout, file
+  file_path: "./logs/app.log"
+  max_size: 100
+  max_age: 30
+  max_backups: 10
+  compress: true
+
+# Schedule
+schedule:
+  user_badge_score_dispatch_interval_seconds: 1
+  update_user_badges_scores_task_cron: "0 2 * * *"
+  update_all_badges_task_cron: "0 1 * * *"
+
+# Worker
+worker:
+  concurrency: 50

@@ -1,0 +1,364 @@
+definitions:
+  handlers.CreateKeywordRequest:
+    properties:
+      description:
+        type: string
+      keyword:
+        type: string
+      status:
+        type: integer
+    type: object
+  handlers.CreateTargetRequest:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+      status:
+        type: integer
+    type: object
+  handlers.UpdateKeywordRequest:
+    properties:
+      description:
+        type: string
+      keyword:
+        type: string
+      status:
+        type: integer
+    type: object
+  handlers.UpdateTargetRequest:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+      status:
+        type: integer
+    type: object
+info:
+  contact: {}
+paths:
+  /api/v1/health:
+    get:
+      description: 检查应用程序的基本健康状态
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 健康状态响应
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 健康检查
+      tags:
+      - health
+  /api/v1/health/liveness:
+    get:
+      description: 检查应用程序是否存活（用于K8s liveness probe）
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 存活状态响应
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 存活检查
+      tags:
+      - health
+  /api/v1/health/readiness:
+    get:
+      description: 检查应用程序是否准备好接收流量，包括数据库连接测试（用于K8s readiness probe）
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 就绪状态响应
+          schema:
+            additionalProperties: true
+            type: object
+        "503":
+          description: 服务不可用响应
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 就绪检查
+      tags:
+      - health
+  /api/v1/keywords:
+    get:
+      description: 获取所有关键词的列表
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 关键词列表响应
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 获取关键词列表
+      tags:
+      - keywords
+    post:
+      consumes:
+      - application/json
+      description: 创建新的关键词
+      parameters:
+      - description: 关键词创建请求
+        in: body
+        name: keyword
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateKeywordRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 关键词创建成功响应
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: 关键词已存在
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 创建关键词
+      tags:
+      - keywords
+  /api/v1/keywords/{id}:
+    delete:
+      description: 根据ID删除关键词
+      parameters:
+      - description: 关键词ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 关键词删除成功响应
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: 关键词不存在
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 删除关键词
+      tags:
+      - keywords
+    put:
+      consumes:
+      - application/json
+      description: 根据ID更新关键词信息
+      parameters:
+      - description: 关键词ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 关键词更新请求
+        in: body
+        name: keyword
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateKeywordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 关键词更新成功响应
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: 关键词不存在
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: 关键词已存在
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 更新关键词
+      tags:
+      - keywords
+  /api/v1/targets:
+    get:
+      description: 获取所有转发目标的列表
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 转发目标列表响应
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 获取转发目标列表
+      tags:
+      - targets
+    post:
+      consumes:
+      - application/json
+      description: 创建新的转发目标
+      parameters:
+      - description: 转发目标创建请求
+        in: body
+        name: target
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateTargetRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 转发目标创建成功响应
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: 转发目标已存在
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 创建转发目标
+      tags:
+      - targets
+  /api/v1/targets/{id}:
+    delete:
+      description: 根据ID删除转发目标
+      parameters:
+      - description: 转发目标ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 转发目标删除成功响应
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: 转发目标不存在
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 删除转发目标
+      tags:
+      - targets
+    put:
+      consumes:
+      - application/json
+      description: 根据ID更新转发目标信息
+      parameters:
+      - description: 转发目标ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 转发目标更新请求
+        in: body
+        name: target
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateTargetRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 转发目标更新成功响应
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: 转发目标不存在
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: 转发目标已存在
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 更新转发目标
+      tags:
+      - targets
+swagger: "2.0"
